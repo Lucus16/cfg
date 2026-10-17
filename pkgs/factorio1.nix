@@ -41,11 +41,11 @@ let
   '';
 
   desktopItem = makeDesktopItem {
-    name = "factorio";
-    desktopName = "Factorio";
+    name = "factorio1";
+    desktopName = "Factorio 1.1";
     comment = "A game in which you build and maintain factories.";
-    exec = "factorio";
-    icon = "factorio";
+    exec = "factorio1";
+    icon = "factorio1";
     categories = [ "Game" ];
   };
 
@@ -92,28 +92,29 @@ let
   configBaseCfg = ''
     use-system-read-write-data-directories=false
     [path]
-    read-data=$out/share/factorio/data/
+    read-data=$out/share/factorio1/data/
+    write-data=~/.factorio1/
     [other]
-    check_updates=false
+    check-updates=false
   '';
 
   updateConfigSh = ''
     #! $SHELL
-    if [[ -e ~/.factorio/config.cfg ]]; then
+    if [[ -e ~/.factorio1/config.cfg ]]; then
       # Config file exists, but may have wrong path.
       # Try to edit it. I'm sure this is perfectly safe and will never go wrong.
-      sed -i 's|^read-data=.*|read-data=$out/share/factorio/data/|' ~/.factorio/config.cfg
+      sed -i 's|^read-data=.*|read-data=$out/share/factorio1/data/|' ~/.factorio1/config.cfg
     else
       # Config file does not exist. Phew.
-      install -D $out/share/factorio/config-base.cfg ~/.factorio/config.cfg
+      install -D "$out/share/factorio1/config-base.cfg" ~/.factorio1/config.cfg
     fi
+    sed -i "s|^write-data=.*|write-data=\$HOME/.factorio1/|" ~/.factorio1/config.cfg
   '';
 
   modDir = factorio-utils.mkModDirDrv mods mods-dat;
 
   alpha = with actual; {
-    # remap -expansion to -space-age to better match the attr name in nixpkgs.
-    pname = "factorio";
+    pname = "factorio1";
     inherit version src;
 
     preferLocalBuild = true;
@@ -146,17 +147,17 @@ let
     ];
 
     installPhase = ''
-      mkdir -p $out/{bin,share/factorio}
-      cp -a data $out/share/factorio
-      cp -a bin/${tarDirectory}/factorio $out/bin/factorio
+      mkdir -p $out/{bin,share/factorio1}
+      cp -a data $out/share/factorio1
+      cp -a bin/${tarDirectory}/factorio $out/bin/factorio1
       patchelf \
         --set-interpreter $(cat $NIX_CC/nix-support/dynamic-linker) \
-        $out/bin/factorio
-      wrapProgram $out/bin/factorio                                \
+        $out/bin/factorio1
+      wrapProgram $out/bin/factorio1                               \
         --prefix LD_LIBRARY_PATH : /run/opengl-driver/lib:$libPath \
-        --run "$out/share/factorio/update-config.sh"               \
+        --run "$out/share/factorio1/update-config.sh"              \
         --argv0 ""                                                 \
-        --add-flags "-c \$HOME/.factorio/config.cfg"               \
+        --add-flags "-c \$HOME/.factorio1/config.cfg"              \
         ${
           lib.optionalString (mods != [ ])
           "--add-flags --mod-directory=${modDir}"
@@ -181,18 +182,18 @@ let
       install -m0644 <(cat << EOF
       ${configBaseCfg}
       EOF
-      ) $out/share/factorio/config-base.cfg
+      ) $out/share/factorio1/config-base.cfg
 
       install -m0755 <(cat << EOF
       ${updateConfigSh}
       EOF
-      ) $out/share/factorio/update-config.sh
+      ) $out/share/factorio1/update-config.sh
 
       mkdir -p $out/share/icons/hicolor/{64x64,128x128}/apps
-      cp -a data/core/graphics/factorio-icon.png $out/share/icons/hicolor/64x64/apps/factorio.png
-      cp -a data/core/graphics/factorio-icon@2x.png $out/share/icons/hicolor/128x128/apps/factorio.png
+      cp -a data/core/graphics/factorio-icon.png $out/share/icons/hicolor/64x64/apps/factorio1.png
+      cp -a data/core/graphics/factorio-icon@2x.png $out/share/icons/hicolor/128x128/apps/factorio1.png
       ln -s ${desktopItem}/share/applications $out/share/
-      cp -a doc-html $out/share/factorio
+      cp -a doc-html $out/share/factorio1
     '';
 
     meta = {
@@ -214,7 +215,7 @@ let
       license = lib.licenses.unfree;
       maintainers = with lib.maintainers; [ Baughn elitak priegger lukegb ];
       platforms = [ "x86_64-linux" ];
-      mainProgram = "factorio";
+      mainProgram = "factorio1";
     };
   };
 
