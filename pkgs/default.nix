@@ -20,7 +20,8 @@ in {
   pwgen = writePythonBin "pwgen" ../bin/pwgen;
   st = import ./st.nix { inherit (super) fetchFromGitHub st; };
   tisdone = self.callPackage ./tisdone.nix { };
-  factorio1 = self.callPackage ./factorio1.nix { };
+  factorio = super.factorio.override (import ./factorio-credentials.nix);
+  factorio1 = self.callPackage ./factorio1.nix (import ./factorio-credentials.nix);
   senpai = super.senpai.overrideAttrs (old: {
     patches = (old.patches or [ ]) ++ [
       ./senpai-Open-links-on-regular-click.patch
