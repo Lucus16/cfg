@@ -1,7 +1,7 @@
 { lib, pkgs, ... }:
 
 {
-  imports = [ ./common.nix ./lumiguide.nix ];
+  imports = [ ./common.nix ];
 
   boot.binfmt.emulatedSystems =
     [ "aarch64-linux" "armv6l-linux" "armv7l-linux" ];
