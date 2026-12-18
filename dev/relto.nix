@@ -17,8 +17,8 @@ let
 
   simple-nixos-mailserver = builtins.fetchTarball {
     url =
-      "https://gitlab.com/simple-nixos-mailserver/nixos-mailserver/-/archive/e33fbde199eaad513ef5d0746db19d5878150232/nixos-mailserver-e33fbde199eaad513ef5d0746db19d5878150232.tar.gz";
-    sha256 = "sha256:0x73hf947cky34104cfqdaqpxykvcqhykvvg1jz6wrpfakvx4ghn";
+      "https://gitlab.com/simple-nixos-mailserver/nixos-mailserver/-/archive/8c298cd0d6885afa04864415143ffd421d069e07/nixos-mailserver-8c298cd0d6885afa04864415143ffd421d069e07.tar.gz";
+    sha256 = "sha256-xglR47pRp9R/ormRR/oD46R1bPB1539GIGq5S1B/ny8=";
   };
 
 in {
@@ -245,6 +245,16 @@ in {
     hostName = "soju.u16.nl";
     tlsCertificate = "/run/credentials/soju.service/fullchain.pem";
     tlsCertificateKey = "/run/credentials/soju.service/key.pem";
+  };
+
+  services.unbound = {
+    enable = true;
+    settings.server.interface = [ "127.0.0.1" "::1" "172.27.0.1" ];
+    settings.server.access-control = [
+      "127.0.0.0/8 allow"
+      "172.27.0.0/16 allow"
+      "::1/128 allow"
+    ];
   };
 
   systemd.services.postgresql.after = [ "wireguard-larsnet.service" ];
